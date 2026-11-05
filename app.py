@@ -390,9 +390,9 @@ with st.sidebar:
 
     # 2) 대상 범위 선택 (속도 및 정밀도 조절)
     scope_options = {
-        "시총 상위 300 (쾌속 모드)": "top300",
+        "시총 상위 200 (쾌속 모드)": "top200",
         "시총 상위 500 (확장 모드)": "top500",
-        "시총 상위 1,000 (심층 모드)": "top1000",
+        "코스피 200 / 코스닥 150": "index",
         "시장 전체 종목 (전체 모드)": "all"
     }
     scope_selected_label = st.selectbox(
@@ -412,10 +412,11 @@ with st.sidebar:
         "5,000억원 이상": 5000,
         "1조원 이상": 10000
     }
+    default_marcap_idx = list(marcap_filter_options.keys()).index("5,000억원 이상")
     marcap_label = st.selectbox(
         "💰 최소 시가총액",
         options=list(marcap_filter_options.keys()),
-        index=2,
+        index=default_marcap_idx,
         help="극단적인 초소형/동전주를 배제하여 안정성을 높입니다."
     )
     min_marcap_val = marcap_filter_options[marcap_label]

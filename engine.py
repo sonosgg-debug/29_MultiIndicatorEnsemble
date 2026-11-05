@@ -220,7 +220,7 @@ def get_fallback_marcap_map() -> dict:
     return {}
 
 
-def get_market_universe(market: str = "KOSPI", scope: str = "top500", min_marcap_eok: int = 0, **kwargs) -> pd.DataFrame:
+def get_market_universe(market: str = "KOSPI", scope: str = "top200", min_marcap_eok: int = 0, **kwargs) -> pd.DataFrame:
     """
     지정된 시장(KOSPI, KOSDAQ, 또는 ALL)의 종목 목록을 로드하고 필터링 및 범위 지정을 수행합니다.
     시가총액 결측치 발생 시 최근 유효 거래일 데이터를 자동 보정합니다.
@@ -305,12 +305,27 @@ def get_market_universe(market: str = "KOSPI", scope: str = "top500", min_marcap
         df_sorted = df_sorted[df_sorted["Marcap_Num"] >= min_won].reset_index(drop=True)
 
     # 대상 범위 지정 (scope)
-    if scope == "top300":
-        df_result = df_sorted.head(300)
+    if scope == "top200" or scope == "top300":
+        df_result = df_sorted.head(200 if scope == "top200" else 300)
     elif scope == "top500":
         df_result = df_sorted.head(500)
     elif scope == "top1000":
         df_result = df_sorted.head(1000)
+    elif scope == "index" or ("200" in str(scope) and "150" in str(scope)):
+        # 코스피 200 / 코스닥 150
+        if market_code == "KOSPI":
+            df_result = df_sorted.head(200)
+        elif market_code == "KOSDAQ":
+            df_result = df_sorted.head(150)
+        else:  # ALL
+            m_col = "Market" if "Market" in df_sorted.columns else "MarketId"
+            if m_col in df_sorted.columns:
+                is_ks = df_sorted[m_col].astype(str).str.upper().str.contains("KOSPI|STK")
+                df_ks = df_sorted[is_ks].head(200)
+                df_kq = df_sorted[~is_ks].head(150)
+                df_result = pd.concat([df_ks, df_kq], ignore_index=True)
+            else:
+                df_result = df_sorted.head(350)
     else:  # "all"
         df_result = df_sorted
 
