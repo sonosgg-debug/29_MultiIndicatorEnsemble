@@ -21,17 +21,19 @@ except Exception:
         pkg_mock.get_distribution = lambda *args, **kwargs: type("Dist", (), {"version": "1.0.0"})()
         sys.modules["pkg_resources"] = pkg_mock
 
+import os
 import streamlit as st
 
 # [가이드 05] Streamlit 명령 최우선 실행 보장 (StreamlitAPIException 및 무한 로딩 방어)
+FAVICON_PATH = os.path.join(os.path.dirname(__file__), "favicon.png")
+
 st.set_page_config(
     page_title="다중 지표 앙상블 스크리너",
-    page_icon="🏛️",
+    page_icon=FAVICON_PATH if os.path.exists(FAVICON_PATH) else "🏛️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-import os
 import time
 import importlib
 import pandas as pd
